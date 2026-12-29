@@ -18,3 +18,12 @@
 | `code/` | scripts, notebooks, tests |
 
 `CHANGES.md` lists what was corrected and added with respect to the version of March 2022.
+
+## Licence
+
+Copyright (c) 2022-2026 Chuong Nguyen.
+
+- **Text and figures** (everything outside `code/` and `listings/`): [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), see `LICENSE`. You may share and adapt them, also commercially, if you give credit and indicate changes.
+- **Code** (`code/`, and the extracts in `listings/`): MIT, see `code/LICENSE`.
+
+Suggested credit: Chuong Nguyen, *Quantum Machine Learning: A Hands-on Introduction for Beginners* (2026), https://github.com/ChuongQuoc1413017/qml-lecture-notes, CC BY 4.0.
