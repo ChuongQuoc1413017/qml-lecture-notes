@@ -36,7 +36,11 @@ For every $a\in\{0,1\}^{n}$, with $z$ uniformly distributed on $\{0,1\}^{n}$,
 \end{proposition}
 
 \begin{proof}
-Since $Z$ and $X$ anticommute, $Z^{a}X^{g}Z^{a}=(-1)^{a\cdot g}X^{g}$, and therefore $Z^{a}U_\theta Z^{a}=\exp\bigl(i\sum_j\theta_j(-1)^{a\cdot g_j}X^{g_j}\bigr)$. With $Z^{a}\ket{0^{n}}=\ket{0^{n}}$ and because all words $X^{g_j}$ commute,
+Since $Z$ and $X$ anticommute, $Z^{a}X^{g}Z^{a}=(-1)^{a\cdot g}X^{g}$, and therefore
+\begin{equation}
+  Z^{a}U_\theta Z^{a}=\exp\Bigl(i\sum_j\theta_j(-1)^{a\cdot g_j}X^{g_j}\Bigr).
+\end{equation}
+With $Z^{a}\ket{0^{n}}=\ket{0^{n}}$ and because all words $X^{g_j}$ commute,
 \begin{equation}
   \bra{0^{n}}U_\theta^{\dagger}Z^{a}U_\theta\ket{0^{n}}=\bra{0^{n}}U_\theta^{\dagger}\,\bigl(Z^{a}U_\theta Z^{a}\bigr)\ket{0^{n}}
   =\bra{0^{n}}\exp\Bigl(i\sum_j\theta_j\bigl((-1)^{a\cdot g_j}-1\bigr)X^{g_j}\Bigr)\ket{0^{n}}.

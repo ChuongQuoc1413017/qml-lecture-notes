@@ -93,7 +93,7 @@ print("n=5, limit %.4f:" % (1/33), {d: "%.4f +- %.4f" % v for d, v in depth_scan
 # %%
 # [snippet: dla]
 def dla(generators):
-    """All Pauli words reached by nested commutators. A word is a pair (x, z) of bit masks."""
+    """Pauli words reached by nested commutators; a word is a pair (x, z) of masks."""
     anticommute = lambda p, q: ((p[0] & q[1]).bit_count() + (p[1] & q[0]).bit_count()) % 2
     found, frontier = set(generators), list(generators)
     while frontier:

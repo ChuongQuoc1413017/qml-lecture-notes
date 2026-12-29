@@ -26,7 +26,3 @@
 Fourier theorem; effect of shot noise; barren plateaus with exact variances; dynamical Lie algebras; classical simulability; representer theorem;
 kernel concentration; IQP Born machines trained classically; benchmark with ablation; table of evidence for quantum advantage (December 2026);
 exercises; 74 references, whose metadata were retrieved from arXiv and Crossref; six scripts, notebooks and tests. All figures are new, so no third-party images remain.
-
-## Not checked
-
-The LaTeX was validated structurally but not compiled on the author's machine, which has no TeX installation.

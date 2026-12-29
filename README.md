@@ -1,6 +1,8 @@
 # Quantum Machine Learning: A Hands-on Introduction for Beginners
 
-**Read:** upload the zip to Overleaf (New Project > Upload Project) and compile `main.tex` with pdfLaTeX.
+**Read:** [QML_Lecture_Notes.pdf](QML_Lecture_Notes.pdf)
+
+**Build:** compile `main.tex` with pdfLaTeX, for example by uploading this folder as a zip to Overleaf.
 
 **Run:** the six notebooks in `code/notebooks/` are already executed. To repeat them:
 
@@ -21,9 +23,9 @@
 
 ## Licence
 
-Copyright (c) 2022-2026 Chuong Nguyen.
+Copyright (c) 2022-2026 Quoc Chuong Nguyen.
 
 - **Text and figures** (everything outside `code/` and `listings/`): [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), see `LICENSE`. You may share and adapt them, also commercially, if you give credit and indicate changes.
 - **Code** (`code/`, and the extracts in `listings/`): MIT, see `code/LICENSE`.
 
-Suggested credit: Chuong Nguyen, *Quantum Machine Learning: A Hands-on Introduction for Beginners* (2026), https://github.com/ChuongQuoc1413017/qml-lecture-notes, CC BY 4.0.
+Suggested credit: Quoc Chuong Nguyen, *Quantum Machine Learning: A Hands-on Introduction for Beginners* (2026), https://github.com/ChuongQuoc1413017/qml-lecture-notes, CC BY 4.0.

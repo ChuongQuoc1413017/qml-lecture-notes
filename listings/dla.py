@@ -1,5 +1,5 @@
 def dla(generators):
-    """All Pauli words reached by nested commutators. A word is a pair (x, z) of bit masks."""
+    """Pauli words reached by nested commutators; a word is a pair (x, z) of masks."""
     anticommute = lambda p, q: ((p[0] & q[1]).bit_count() + (p[1] & q[0]).bit_count()) % 2
     found, frontier = set(generators), list(generators)
     while frontier:
