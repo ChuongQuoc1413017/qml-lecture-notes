@@ -1,0 +1,149 @@
+\section{Quantum kernels}\label{sec:kernels}
+
+\subsection{From feature maps to kernels}
+
+Points that no straight line can separate may become separable after a nonlinear map into a feature space (Figure~\ref{fig:featuremap}). Many algorithms never need the features themselves, only their inner products.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.68\textwidth]{feature-map}
+  \caption{The map $(x_1,x_2)\mapsto(x_1^{2},x_2^{2})$ turns a circular decision boundary into a straight one.}
+  \label{fig:featuremap}
+\end{figure}
+
+\begin{definition}[Kernel]
+A symmetric function $k(x,x')$ is a (positive semidefinite) \emph{kernel} if for all points $x_1,\dots,x_N$ and all real $c_1,\dots,c_N$
+\begin{equation}
+  \sum_{i,j=1}^{N}c_ic_j\,k(x_i,x_j)\ge0 .
+\end{equation}
+\end{definition}
+
+A kernel measures \emph{similarity}, not distance: it is an inner product of feature vectors. Classical examples are the linear kernel $x\cdot x'$, the polynomial kernel $(r+\gamma\,x\cdot x')^{q}$ with $r\ge0$, and the Gaussian kernel
+$\exp(-\gamma\norm{x-x'}^{2})$.
+
+\begin{definition}[Fidelity kernel]
+For a quantum feature map $\rho(x)=\proj{\phi(x)}$, the \emph{fidelity kernel} is
+\begin{equation}\label{eq:fidelity}
+  k(x,x')=\Tr\bigl(\rho(x)\rho(x')\bigr)=\abs{\braket{\phi(x')}{\phi(x)}}^{2}.
+\end{equation}
+\end{definition}
+
+\begin{proposition}
+The fidelity kernel is positive semidefinite.
+\end{proposition}
+
+\begin{proof}
+Let $A=\sum_ic_i\rho(x_i)$, which is Hermitian. Then $\sum_{i,j}c_ic_jk(x_i,x_j)=\Tr(A^{2})\ge0$.
+\end{proof}
+
+To measure the kernel, apply $S(x)$ and then $S^{\dagger}(x')$ to $\ket{0^{n}}$ (Figure~\ref{fig:fidelity}). The probability that all qubits are found in 0 is
+\begin{equation}
+  \abs{\bra{0^{n}}S^{\dagger}(x')S(x)\ket{0^{n}}}^{2}=\abs{\braket{\phi(x')}{\phi(x)}}^{2}=k(x,x').
+\end{equation}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.42\textwidth]{fidelity-circuit}
+  \caption{The fidelity circuit. The kernel is the relative frequency of the outcome $00\cdots0$.}
+  \label{fig:fidelity}
+\end{figure}
+
+\subsection{Why kernels are enough}
+
+The next result explains why it suffices to know $k$ on the training points. It applies to \emph{all} models of the form~\eqref{eq:linear}, hence also to variational circuits that encode once~\cite{schuldKilloran,schuldKernel}.
+
+\begin{theorem}[Representer theorem for quantum models]\label{thm:representer}
+Consider models $f_A(x)=\Tr(\rho(x)A)$ with $A$ Hermitian, and the regularized problem
+\begin{equation}\label{eq:regularized}
+  \min_A\;\frac1N\sum_{i=1}^{N}\ell\bigl(f_A(x_i),y_i\bigr)+\lambda\Tr(A^{2}),\qquad\lambda>0 .
+\end{equation}
+Every minimizer has the form $A=\sum_{i=1}^{N}\alpha_i\rho(x_i)$ with real $\alpha_i$, so that $f_A(x)=\sum_i\alpha_i\,k(x,x_i)$.
+\end{theorem}
+
+\begin{proof}
+Decompose $A=A_\parallel+A_\perp$, where $A_\parallel$ lies in the real span of $\rho(x_1),\dots,\rho(x_N)$ and $A_\perp$ is orthogonal to it with respect to $\langle A,B\rangle=\Tr(AB)$. Then $f_A(x_i)=\Tr(\rho(x_i)A_\parallel)$, so the loss does not see $A_\perp$,
+while $\Tr(A^{2})=\Tr(A_\parallel^{2})+\Tr(A_\perp^{2})$. A minimizer must have $A_\perp=0$.
+\end{proof}
+
+Inserting this form into~\eqref{eq:regularized} leaves a problem for the $N$ numbers $\alpha_i$. If $\ell$ is convex in its first argument, as for the hinge loss of a support vector machine, the problem is \emph{convex} in $\alpha$, because $f$ is linear in $\alpha$ and the kernel matrix is positive semidefinite.
+This holds for every encoding.
+
+\begin{corollary}
+On the same feature map and with the same regularization, a kernel machine attains a regularized training objective~\eqref{eq:regularized} at least as low as any variational model with $A=O_\theta$.
+\end{corollary}
+
+\begin{remark}
+This is a statement about the \emph{training} objective. It does not say that kernels predict better. The restricted family $O_\theta$ of a variational model can be a useful bias, and there are learning tasks where explicit models need far fewer data than kernel machines~\cite{jerbi}.
+\end{remark}
+
+\subsection{How many circuits?}
+
+It is often said that kernels need fewer quantum evaluations than variational models. This depends on the size of the problem. The kernel matrix of $N$ points has $N(N-1)/2$ independent entries. Training a variational model for $T$ steps with $p$ parameters and batches of size $B$ takes
+$2pBT$ circuits with the shift rule. Kernels are cheaper for small data sets and become more expensive when $N^{2}>4pBT$. Prediction differs as well: one circuit for a variational model, and one circuit per support vector for a kernel machine, although better schemes exist~\cite{gilInference}.
+
+\subsection{When is a quantum kernel quantum?}
+
+\begin{proposition}\label{prop:anglekernel}
+For the angle encoding~\eqref{eq:angle}, $k(x,x')=\prod_{i=1}^{N}\cos^{2}\dfrac{x_i-x_i'}2$.
+\end{proposition}
+
+\begin{proof}
+The overlap of product states is the product of the overlaps, and for one qubit it is $\cos\frac{x_i}2\cos\frac{x'_i}2+\sin\frac{x_i}2\sin\frac{x'_i}2=\cos\frac{x_i-x'_i}2$.
+\end{proof}
+
+This kernel is a function that a pocket calculator evaluates. Yet it is the kernel of many introductory demonstrations of ``quantum'' classification, including the first version of these notes. A necessary condition for an advantage is a feature map whose overlaps are hard to
+compute classically. It is not sufficient: the kernel must also suit the data~\cite{kubler,huangPower}. For a specially constructed problem based on the discrete logarithm both conditions are met, and a quantum kernel is provably superior~\cite{liu}. No natural data set with this property is known.
+
+\lstinputlisting[caption={Two feature maps and their kernels. All states are computed once, so $N$ simulations replace $N^{2}$ (from \texttt{04\_quantum\_kernels.py}).},label=lst:kernel]{listings/kernel.py}
+
+\subsection{Example: iris, done carefully}
+
+The usual demonstration separates two of the three iris species. If one picks \emph{setosa} and \emph{versicolor}, the classes are linearly separable and every method is perfect, so nothing is learned about the method. We use \emph{versicolor} and \emph{virginica}, 100 flowers with four features. The scaler is fitted
+inside each training fold, hyperparameters are tuned in an inner cross-validation, and the accuracy is measured in an outer one with 20 splits:
+
+\begin{center}
+\begin{tabular}{lc}
+  \toprule
+  Model & Test accuracy (mean $\pm$ standard deviation over splits)\\
+  \midrule
+  \kerneltable
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The four numbers cannot be distinguished: the differences are much smaller than the variation between splits. The honest conclusion is that this data set gives no reason to prefer a quantum kernel, entangled or not.
+
+\subsection{Exponential concentration}
+
+Kernels have no parameters to train, so it was long believed that they are immune to barren plateaus. They have the same problem in another form~\cite{thanasilp}.
+
+\begin{proposition}\label{prop:concentration}
+Let all differences $x_i-x'_i$ be independent and uniform modulo $2\pi$. Then the kernel of Proposition~\ref{prop:anglekernel} with $N=n$ satisfies
+\begin{equation}
+  \EE[k]=2^{-n},\qquad\Var[k]=\Bigl(\frac38\Bigr)^{n}-\Bigl(\frac14\Bigr)^{n}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+This is the calculation of Proposition~\ref{prop:local}, with $\theta_i=x_i-x_i'$.
+\end{proof}
+
+With $M\ll2^{n}$ shots nearly all estimated entries off the diagonal are zero. The estimated kernel matrix is then the identity, whatever the data. The machine memorizes the training set, and its prediction for a new point does not depend on that point.
+
+Figure~\ref{fig:concentration} confirms the formula and shows that an entangled map concentrates as well. Shrinking the inputs, here by $1/\sqrt n$, keeps the kernel from concentrating so quickly. But small angles also make the feature map simpler, and its kernel closer to a classical one:
+for small arguments $\prod_i\cos^{2}\frac{x_i-x'_i}2\approx\exp\bigl(-\frac14\norm{x-x'}^{2}\bigr)$, the Gaussian kernel. The tension between trainability and classical simulability is back. For a detailed review see~\cite{tanner}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.5\textwidth]{exp-concentration}
+  \caption{Variance of the kernel between random points. The line is Proposition~\ref{prop:concentration}; the symbols come from 120 random points for each $n$.}
+  \label{fig:concentration}
+\end{figure}
+
+\begin{exercise}
+Show that $\prod_i\cos^{2}\frac{t_i}2=\exp\bigl(-\frac14\norm t^{2}+O(\norm t^{4})\bigr)$. Which value of $\gamma$ in the Gaussian kernel does this correspond to?
+\end{exercise}
+
+\begin{exercise}
+An entry of the kernel matrix equals $2^{-n}$. What is the probability that $M$ shots all miss the outcome $0^{n}$? Evaluate it for $n=20$ and $M=10^{4}$.
+\end{exercise}

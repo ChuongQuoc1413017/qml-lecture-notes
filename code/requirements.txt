@@ -1,0 +1,12 @@
+# Versions with which the notes were produced (Python 3.13)
+pennylane==0.45.0
+jax==0.10.1
+numpy==2.3.5
+scipy==1.16.3
+scikit-learn==1.7.2
+matplotlib==3.10.6
+joblib
+nbformat==5.10.4
+nbclient==0.10.2
+ipykernel==6.31.0
+pytest

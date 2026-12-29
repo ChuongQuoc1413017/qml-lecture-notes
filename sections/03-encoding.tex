@@ -1,0 +1,55 @@
+\section{Encoding classical data}\label{sec:encoding}
+
+A circuit acts on states, so a data point $x$ must first be turned into a state. This step is often treated as a technicality. In fact it is the most important design choice of
+all: we will see that it fixes both the functions a variational model can represent and the kernel of a kernel method.
+
+\begin{definition}[Quantum feature map]
+A \emph{quantum feature map} is a map $x\mapsto\ket{\phi(x)}=S(x)\ket{0^{n}}$, where $S(x)$ is a circuit that depends on the data. We also write $\rho(x)=\proj{\phi(x)}$.
+\end{definition}
+
+\paragraph{Amplitude encoding} A vector $x\in\RR^{N}$ with $N=2^{n}$ is stored in the amplitudes of only $n=\log_2N$ qubits:
+\begin{equation}
+  \ket{\phi(x)}=\frac{1}{\norm{x}}\sum_{i=1}^{N}x_i\ket{i}.
+\end{equation}
+The compression has a price. Preparing a generic state of this form takes a number of gates that grows like $2^{n}$, the length $\norm{x}$ is lost, and the amplitudes cannot be read out
+without many measurements.
+
+\paragraph{Angle encoding} Each feature rotates its own qubit. With $R_Y(x_i)\ket0=\cos\frac{x_i}2\ket0+\sin\frac{x_i}2\ket1$,
+\begin{equation}\label{eq:angle}
+  \ket{\phi(x)}=\bigotimes_{i=1}^{N}\Bigl(\cos\frac{x_i}2\ket0+\sin\frac{x_i}2\ket1\Bigr).
+\end{equation}
+This needs $N$ qubits but only one layer of gates. Because the encoding is periodic, features must be scaled to an interval shorter than one period.
+
+\paragraph{Dense angle encoding} A qubit has two real degrees of freedom, so it can carry two features:
+\begin{equation}
+  \ket{\phi(x)}=\bigotimes_{j=1}^{N/2}R_Z(x_{2j})\,R_Y(x_{2j-1})\ket0
+  =\bigotimes_{j=1}^{N/2}e^{-ix_{2j}/2}\Bigl(\cos\frac{x_{2j-1}}2\ket0+e^{ix_{2j}}\sin\frac{x_{2j-1}}2\ket1\Bigr).
+\end{equation}
+
+\paragraph{IQP-type encoding} The states above are product states. Entangled feature maps insert gates that depend on several features. A common choice~\cite{havlicek} alternates Hadamard gates
+with diagonal gates $e^{-ix_iZ_i/2}$ and $e^{-ix_ix_jZ_iZ_j/2}$. The full layer in Figure~\ref{fig:encodings}(c) is usually applied twice.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{encodings}
+  \caption{Three encodings. (a) One feature per qubit. (b) Two features per qubit. (c) One layer of an entangling encoding, whose two-qubit gates depend on products of features.}
+  \label{fig:encodings}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  Encoding of $N$ features & Qubits & Gates & Entangled\\
+  \midrule
+  Amplitude & $\log_2N$ & $O(N)$ in general & yes\\
+  Angle & $N$ & $N$ & no\\
+  Dense angle & $N/2$ & $N$ & no\\
+  IQP type (chain) & $N$ & $O(N)$ & yes\\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{exercise}
+For the angle encoding~\eqref{eq:angle}, show that $\ket{\phi(x)}$ and $\ket{\phi(x+2\pi e_i)}$ are the same physical state, where $e_i$ is a unit vector.
+What goes wrong if a feature takes values between $0$ and $100$ and is not rescaled?
+\end{exercise}

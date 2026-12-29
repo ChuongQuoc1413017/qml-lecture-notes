@@ -1,0 +1,69 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hmargin=2.7cm,vmargin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs,array,enumitem,float}
+\usepackage{xcolor}
+\definecolor{noteviolet}{HTML}{53257F}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[font=small,labelfont=bf]{caption}
+
+% Sans-serif headings in violet
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\color{noteviolet}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\color{noteviolet}}{\thesubsection}{0.8em}{}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries}{}{0pt}{}[.]
+\makeatletter
+\renewcommand{\maketitle}{\begingroup\raggedright
+  {\sffamily\LARGE\color{noteviolet}\@title\par}\vspace{1.2em}
+  {\sffamily\large\@author\par}\vspace{.4em}{\sffamily\small\color{gray}\@date\par}\endgroup\vspace{1.5em}}
+\makeatother
+
+% Code listings
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{noteviolet}\bfseries,
+  commentstyle=\color{teal},stringstyle=\color{purple},showstringspaces=false,columns=fullflexible,keepspaces=true,
+  breaklines=true,frame=leftline,framerule=1.2pt,rulecolor=\color{noteviolet},xleftmargin=8pt,aboveskip=8pt,belowskip=8pt,
+  captionpos=b}
+
+% Figures share pages with text
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\raggedbottom
+
+\usepackage[colorlinks=true,allcolors=noteviolet]{hyperref}
+\hypersetup{pdftitle={Quantum Machine Learning: A Hands-on Introduction for Beginners},pdfauthor={Chuong Nguyen}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\proj}[1]{\left|#1\right\rangle\!\left\langle#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\Id}{\mathbb{I}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\lieg}{\mathfrak{g}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator*{\EE}{\mathbb{E}}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\diag}{diag}

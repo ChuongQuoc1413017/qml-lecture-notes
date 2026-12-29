@@ -1,0 +1,61 @@
+\section{Gradients on quantum hardware}\label{sec:gradients}
+
+Training needs derivatives. In a simulator they come from automatic differentiation. On hardware intermediate states cannot be stored or copied, so another method is needed.
+
+\subsection{The parameter-shift rule}
+
+\begin{theorem}[Parameter-shift rule~\cite{mitarai,schuldGrad}]\label{thm:shift}
+Let a circuit contain the gate $R_P(\theta)=e^{-i\theta P/2}$ with $P^{2}=\Id$, and let $C(\theta)$ be the expectation value of an observable as a function of this one parameter. Then for every $s$ that is not a multiple of $\pi$
+\begin{equation}\label{eq:shift}
+  \frac{dC}{d\theta}=\frac{C(\theta+s)-C(\theta-s)}{2\sin s}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Absorb everything before the gate into the state $\rho$ and everything after it into the observable $O$. Then $C(\theta)=\Tr\bigl(\rho\,R_P^{\dagger}(\theta)\,O\,R_P(\theta)\bigr)$, and with~\eqref{eq:rotation}
+\begin{align}
+  R_P^{\dagger}(\theta)\,O\,R_P(\theta)
+  &=\cos^{2}\tfrac\theta2\;O+\sin^{2}\tfrac\theta2\;POP+i\sin\tfrac\theta2\cos\tfrac\theta2\,(PO-OP)\\
+  &=\tfrac12(O+POP)+\tfrac12\cos\theta\,(O-POP)+\tfrac i2\sin\theta\,(PO-OP).
+\end{align}
+Hence $C(\theta)=a+b\cos\theta+c\sin\theta$ with real numbers $a,b,c$. For such a function
+\begin{equation}
+  C(\theta+s)-C(\theta-s)=-2b\sin\theta\sin s+2c\cos\theta\sin s=2\sin s\;C'(\theta). \qedhere
+\end{equation}
+\end{proof}
+
+Formula~\eqref{eq:shift} looks like a finite difference, but it is exact for every $s$. If a parameter appears in several gates, one shifts each gate separately and adds the results. For gates with more
+than two distinct eigenvalues there are generalized rules with more shifts~\cite{wierichs}.
+
+\lstinputlisting[caption={The parameter-shift rule (from \texttt{02\_parameter\_shift.py}).},label=lst:shift]{listings/shift.py}
+
+\subsection{The effect of finite shots}
+
+Suppose each of the two values in~\eqref{eq:shift} is estimated with $M$ shots, and single outcomes have variances $\sigma_\pm^{2}$. The estimator is unbiased with
+\begin{equation}\label{eq:shiftvar}
+  \Var\Bigl(\widehat{C'}\Bigr)=\frac{\sigma_+^{2}+\sigma_-^{2}}{4M\sin^{2}s}.
+\end{equation}
+Apart from the weak dependence of $\sigma_\pm$ on $s$, this is smallest at $s=\pi/2$, the standard choice. The central difference $\bigl(C(\theta+h)-C(\theta-h)\bigr)/2h$ has a similar noise term with $h$ in place of $\sin s$, and in addition a
+bias of order $h^{2}$. A small $h$ amplifies the noise, a large $h$ increases the bias. Figure~\ref{fig:expshift} shows the result for a four-qubit circuit and $M=1000$. The error of the shift rule is $0.010$. The best finite difference, whose step
+would not be known in advance, reaches $0.052$; with $h=0.01$ the error is $2.1$, larger than any possible gradient of this circuit.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.5\textwidth]{exp-shift}
+  \caption{Root-mean-square error of two gradient estimators with 1000 shots per circuit. Both curves agree for small steps, where noise dominates.}
+  \label{fig:expshift}
+\end{figure}
+
+\subsection{What a gradient costs}
+
+With $p$ parameters the shift rule needs $2p$ different circuits, each repeated $M$ times. Backpropagation computes all $p$ derivatives of a classical network for a small constant multiple of the cost of evaluating the network. This gap is a serious obstacle:
+at $p=10^{4}$ and $M=10^{3}$ a single gradient for a single data point takes $2\times10^{7}$ shots. Matching the scaling of backpropagation for general circuits is not possible without access to several copies of the state~\cite{abbas}; for circuits with special commuting structure
+it can be achieved~\cite{bowlesBackprop}. The generative models of Section~\ref{sec:generative} avoid the problem altogether.
+
+\begin{remark}[Better directions]
+The quantum natural gradient~\cite{stokes} rescales the gradient by the geometry of the state space and often needs fewer steps. It does not remove the problem of the next section~\cite{saem}.
+\end{remark}
+
+\begin{exercise}
+Let $C(\theta)=\cos\theta$. Write down the parameter-shift estimator for $s=\pi/2$ and for $s=0.1$, and compute both variances from~\eqref{eq:shiftvar} at $\theta=\pi/2$ with outcomes $\pm1$.
+\end{exercise}

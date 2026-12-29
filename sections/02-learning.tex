@@ -1,0 +1,57 @@
+\section{Learning from data}\label{sec:learning}
+
+\subsection{What is machine learning?}
+
+A program that sorts numbers follows rules written by a person. A program that recognizes handwriting follows rules inferred from examples. Machine
+learning is the study of the second kind. Three ingredients are always present: a family of candidate rules (the \emph{model}), a measure of error (the
+\emph{loss}), and a method to reduce it (the \emph{optimizer}).
+
+It is customary to group problems by the information available:
+\begin{itemize}
+  \item \textbf{Supervised learning.} Examples come with the correct answer. If the answer is a category, the task is \emph{classification}; if it is a number,
+        \emph{regression}.
+  \item \textbf{Unsupervised learning.} Examples come without answers, and one looks for structure, such as clusters, or learns the distribution of the data in order
+        to produce new samples (\emph{generative} learning).
+  \item \textbf{Semi-supervised learning.} Only a few of many examples are labelled.
+  \item \textbf{Reinforcement learning.} An agent acts, receives rewards, and improves its behaviour by trial and error.
+\end{itemize}
+These notes treat supervised learning in Sections~\ref{sec:variational}--\ref{sec:kernels} and generative learning in Section~\ref{sec:generative}.
+
+\subsection{Training error is not the goal}
+
+\begin{definition}[Risk]
+Let $(x,y)$ be drawn from an unknown distribution $\mathcal D$, let $f$ be a model and $\ell$ a loss, for example $\ell(f(x),y)=(f(x)-y)^{2}$. The \emph{risk} and the
+\emph{empirical risk} on a training set $\{(x_i,y_i)\}_{i=1}^{N}$ are
+\begin{equation}
+  \mathcal R(f)=\EE_{(x,y)\sim\mathcal D}\ell(f(x),y),\qquad \hat{\mathcal R}(f)=\frac1N\sum_{i=1}^{N}\ell(f(x_i),y_i).
+\end{equation}
+The difference $\mathcal R(f)-\hat{\mathcal R}(f)$ is the \emph{generalization gap}.
+\end{definition}
+
+We minimize $\hat{\mathcal R}$ but care about $\mathcal R$. A model that memorizes the training set has $\hat{\mathcal R}=0$ and may be useless. The risk can only be
+estimated on data that played \emph{no role} in training. This includes hidden roles: if the inputs are rescaled with a mean and standard deviation computed from the full data set,
+information about the test set has leaked into training.
+
+\begin{remark}[Three questions]
+The risk of a trained model is limited by three separate things: \emph{expressivity} (is a good $f$ in the family?), \emph{trainability} (does the optimizer find it?) and
+\emph{generalization} (does a small $\hat{\mathcal R}$ imply a small $\mathcal R$?). We will meet all three. A large Hilbert space helps at most with the first.
+\end{remark}
+
+\subsection{Where can a quantum computer enter?}
+
+Figure~\ref{fig:datadevice} sorts learning problems by the kind of data and the kind of device. These notes are mainly about the upper right corner, classical data on a
+quantum device, because this is where most models have been proposed. The lower row is where the strongest guarantees are known, and we return to it in Section~\ref{sec:state}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.62\textwidth]{data-device}
+  \caption{Four kinds of learning problems. The first letter is the type of data, the second the type of device (C: classical, Q: quantum).}
+  \label{fig:datadevice}
+\end{figure}
+
+There are two rather different ways to use the device:
+\begin{enumerate}
+  \item \textbf{As an accelerator.} A quantum subroutine, for instance the solution of linear systems~\cite{hhl}, speeds up a step of a classical method. The promised speedups depend
+        on how data are loaded and read out, and for several low-rank problems comparable classical algorithms were found later, beginning with Tang's~\cite{tang}. These algorithms need error correction.
+  \item \textbf{As a model.} The output of a circuit \emph{is} the prediction. This approach dominates near-term research and is the subject of these notes.
+\end{enumerate}

@@ -1,0 +1,33 @@
+\section{Introduction}
+
+Quantum machine learning (QML) studies learning algorithms that use a quantum computer. When the first version of these notes was written in early
+2022, the subject was mostly about building models: choose a circuit, train it like a neural network, and hope that the exponentially large Hilbert space helps.
+Since then the field has learned much about when this hope is justified. Generic circuits cannot be trained. Many circuits that can be trained can also
+be simulated classically. Careful benchmarks on ordinary data mostly favour classical methods. At the same time, provable advantages have been found
+for learning from \emph{quantum} data, and new generative models avoid several of the old obstacles.
+
+These notes are organized around this development. Section~\ref{sec:learning} recalls what learning means.
+Section~\ref{sec:encoding} explains how classical data enter a circuit. Section~\ref{sec:variational} defines variational models and shows that they are
+Fourier series. Section~\ref{sec:gradients} derives the parameter-shift rule. Section~\ref{sec:plateaus} is about barren plateaus and their connection to classical
+simulability. Section~\ref{sec:kernels} treats quantum kernels, and Section~\ref{sec:generative} generative models that are trained classically. Section~\ref{sec:state}
+discusses benchmarking and the state of the field.
+
+For broader treatments we recommend the tutorial~\cite{du} and the reviews~\cite{cerezoVQA,cerezoQML,laroccaReview}. The style of these notes, with short
+self-contained proofs, follows Mele's tutorial on the Haar measure~\cite{mele}, which is also the best companion to Section~\ref{sec:plateaus}.
+
+\paragraph{How to use the code} The folder \texttt{code/} contains six scripts, each also as an executed notebook. They use PennyLane~\cite{pennylane} and run on a laptop in
+under a minute each. The listings in the text are extracted from these scripts, so what you read is what was run. Appendix~\ref{app:code} gives the details.
+
+\subsection{Notation and preliminaries}
+
+We work with $n$ qubits and Hilbert space dimension $d=2^{n}$. Pure states are unit vectors $\ket\psi\in\CC^{d}$; general states are density matrices $\rho\ge0$
+with $\Tr\rho=1$. Measuring an observable $O=O^{\dagger}$ in the state $\rho$ gives the expectation value $\Tr(\rho O)$. The Pauli matrices are
+\begin{equation}
+  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\end{equation}
+A \emph{Pauli word} is a tensor product of matrices from $\{\Id,X,Y,Z\}$. For a Pauli word $P\neq\Id$ we have $P^{2}=\Id$, and the \emph{Pauli rotation} is
+\begin{equation}\label{eq:rotation}
+  R_P(\theta)=e^{-i\theta P/2}=\cos\tfrac\theta2\,\Id-i\sin\tfrac\theta2\,P .
+\end{equation}
+We write $\EE$ for expectation and $\Var$ for variance. An experiment that is repeated $M$ times uses $M$ \emph{shots}. If a single outcome has variance $\sigma^{2}$, the mean of $M$
+shots has standard error $\sigma/\sqrt M$. This simple fact returns in every section: on a quantum computer we never see expectation values, only estimates.

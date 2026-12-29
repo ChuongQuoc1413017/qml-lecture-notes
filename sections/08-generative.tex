@@ -1,0 +1,113 @@
+\section{Generative models: train classically, sample quantumly}\label{sec:generative}
+
+So far the quantum computer had to do two things during training: estimate many expectation values, and estimate them precisely. Both are what quantum computers do badly. What they do well is \emph{sampling}: one shot of an $n$-qubit circuit delivers $n$ bits from a distribution that may be very hard to sample by other
+means. This suggests a change of task.
+
+\begin{definition}[Born machine]
+A \emph{quantum circuit Born machine} is a circuit $U_\theta$ together with the distribution of its measurement outcomes, $p_\theta(z)=\abs{\bra zU_\theta\ket{0^{n}}}^{2}$ for $z\in\{0,1\}^{n}$. Training means adjusting $\theta$ so that $p_\theta$ resembles the distribution of a data set of bit strings.
+\end{definition}
+
+\subsection{IQP circuits}
+
+For a bit string $g\in\{0,1\}^{n}$ let $X^{g}$ be the Pauli word with $X$ at the positions where $g_i=1$, and define $Z^{a}$ likewise. We write $a\cdot g=\sum_ia_ig_i$.
+
+\begin{definition}[Parametrized IQP circuit~\cite{shepherd,coyle,recio}]
+Given bit strings $g_1,\dots,g_p$, an \emph{instantaneous quantum polynomial} (IQP) circuit applies
+\begin{equation}
+  U_\theta=\exp\Bigl(i\sum_{j=1}^{p}\theta_jX^{g_j}\Bigr)
+\end{equation}
+to $\ket{0^{n}}$ and measures all qubits in the computational basis.
+\end{definition}
+
+All gates commute, so their order does not matter. Since $X=HZH$, the circuit is equivalent to Hadamard gates, a diagonal unitary, and Hadamard gates (Figure~\ref{fig:iqp}). Sampling from general IQP circuits up to a small error is believed to be classically intractable~\cite{bremner}. Expectation values, however, are easy~\cite{nest}:
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.5\textwidth]{iqp-circuit}
+  \caption{An IQP circuit. The word $Z^{g_j}$ acts on the qubits selected by $g_j$.}
+  \label{fig:iqp}
+\end{figure}
+
+\begin{proposition}[Classical expectation values]\label{prop:iqp}
+For every $a\in\{0,1\}^{n}$, with $z$ uniformly distributed on $\{0,1\}^{n}$,
+\begin{equation}\label{eq:iqp}
+  \bra{0^{n}}U_\theta^{\dagger}Z^{a}U_\theta\ket{0^{n}}=\EE_z\,\cos\Bigl(\sum_{j=1}^{p}\theta_j(-1)^{g_j\cdot z}\bigl(1-(-1)^{g_j\cdot a}\bigr)\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $Z$ and $X$ anticommute, $Z^{a}X^{g}Z^{a}=(-1)^{a\cdot g}X^{g}$, and therefore $Z^{a}U_\theta Z^{a}=\exp\bigl(i\sum_j\theta_j(-1)^{a\cdot g_j}X^{g_j}\bigr)$. With $Z^{a}\ket{0^{n}}=\ket{0^{n}}$ and because all words $X^{g_j}$ commute,
+\begin{equation}
+  \bra{0^{n}}U_\theta^{\dagger}Z^{a}U_\theta\ket{0^{n}}=\bra{0^{n}}U_\theta^{\dagger}\,\bigl(Z^{a}U_\theta Z^{a}\bigr)\ket{0^{n}}
+  =\bra{0^{n}}\exp\Bigl(i\sum_j\theta_j\bigl((-1)^{a\cdot g_j}-1\bigr)X^{g_j}\Bigr)\ket{0^{n}}.
+\end{equation}
+The states $\ket{\tilde z}=H^{\otimes n}\ket z$ are common eigenvectors, $X^{g}\ket{\tilde z}=(-1)^{g\cdot z}\ket{\tilde z}$, and $\ket{0^{n}}=2^{-n/2}\sum_z\ket{\tilde z}$. Hence the right-hand side is the average over $z$ of
+$\exp\bigl(i\sum_j\theta_j((-1)^{a\cdot g_j}-1)(-1)^{g_j\cdot z}\bigr)$. The left-hand side is real, so only the real part survives.
+\end{proof}
+
+The average in~\eqref{eq:iqp} is estimated by drawing random strings $z$. The cosine is bounded, so by Hoeffding's inequality $O(1/\epsilon^{2})$ samples give precision $\epsilon$, independently of $n$. The formula can be differentiated automatically. No parameter shifts are needed.
+
+\subsection{A loss made of expectation values}
+
+\begin{proposition}[Maximum mean discrepancy]\label{prop:mmd}
+Let $k_\sigma(x,y)=\exp\bigl(-\abs{x\oplus y}/2\sigma^{2}\bigr)$, where $\abs{x\oplus y}$ is the number of positions in which the bit strings $x$ and $y$ differ. For two distributions $p,q$ define $\mathrm{MMD}^{2}(p,q)=\sum_{x,y}(p-q)(x)\,k_\sigma(x,y)\,(p-q)(y)$. Then
+\begin{equation}\label{eq:mmd}
+  \mathrm{MMD}^{2}(p,q)=\EE_a\bigl(\langle Z^{a}\rangle_p-\langle Z^{a}\rangle_q\bigr)^{2},
+\end{equation}
+where the bits of $a$ are independent and equal to 1 with probability $\beta=\frac12\bigl(1-e^{-1/2\sigma^{2}}\bigr)$, and $\langle Z^{a}\rangle_p=\sum_xp(x)(-1)^{a\cdot x}$.
+\end{proposition}
+
+\begin{proof}
+For one bit $t\in\{0,1\}$ we have $\EE_{a_i}(-1)^{a_it}=1-2\beta t=e^{-t/2\sigma^{2}}$; check $t=0$ and $t=1$. Multiplying over the bits of $t=x\oplus y$ gives $k_\sigma(x,y)=\EE_a(-1)^{a\cdot(x\oplus y)}=\EE_a(-1)^{a\cdot x}(-1)^{a\cdot y}$. Insert this into the definition and
+exchange the sums.
+\end{proof}
+
+Propositions~\ref{prop:iqp} and~\ref{prop:mmd} fit together perfectly. The loss needs only expectation values of $Z^{a}$, and those are classical averages. The whole training runs on a classical computer. The quantum computer is needed only at the end, to draw samples. This is the idea of ``train on classical, deploy on quantum''~\cite{recio},
+with which models of up to a thousand qubits have been trained.
+
+\lstinputlisting[caption={The complete model and loss (from \texttt{05\_iqp\_born\_machine.py}).},label=lst:iqp]{listings/iqp.py}
+
+\subsection{Example: 40 qubits on a laptop}
+
+A state vector of 40 qubits fills about 18 terabytes. The code trains a 40-qubit model with all 820 one- and two-body gates in well under a minute. First it compares~\eqref{eq:iqp} with an exact simulation for six qubits: the largest difference over all 64 strings is about $10^{-14}$. Then it learns two data sets of 1000 strings
+each. In \emph{chain}, neighbouring bits agree with probability $0.85$. In \emph{patterns}, the strings are noisy copies of four random patterns. The baseline is a model with independent bits and the correct marginals.
+
+\begin{center}
+\begin{tabular}{lcccc}
+  \toprule
+  & \multicolumn{2}{c}{Chain} & \multicolumn{2}{c}{Patterns}\\
+  Model & two-body error & $10^{3}\,\mathrm{MMD}^{2}$ & two-body error & $10^{3}\,\mathrm{MMD}^{2}$\\
+  \midrule
+  \iqptable
+  \bottomrule
+\end{tabular}
+\end{center}
+
+All numbers refer to an independent test set; the two-body error is the root-mean-square error of the 780 correlators $\langle Z_iZ_k\rangle$. The last row shows how well the training set itself predicts the test set, the best one can expect with 1000 samples.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.82\textwidth]{exp-iqp}
+  \caption{Two-body correlators of the trained 40-qubit model against test data. A perfect model lies on the diagonal.}
+  \label{fig:expiqp}
+\end{figure}
+
+Figure~\ref{fig:expiqp} shows the correlators one by one. On \emph{chain} the model learns most of the correlations but underestimates the strongest ones. The loss hardly changed during this training, although the correlators improved, so the loss alone would have given the wrong impression. On \emph{patterns} the model clearly beats independent bits and is still far
+from the data. A model can be scalable to train and nevertheless not flexible enough, or stuck. Scalability is not quality.
+
+\subsection{Caveats}
+
+\begin{itemize}
+  \item \textbf{The start matters.} With angles drawn uniformly from the full range, IQP models have barren plateaus too. Starting points that depend on the data have provable gradients under suitable assumptions~\cite{lerch}. Listing~\ref{lst:iqp} is therefore used with angles taken from the measured covariances.
+  \item \textbf{Hardness is not automatic.} The hardness results concern worst or typical circuits, not the particular one that training produces. Models whose output is spread over exponentially many strings are, on average, not trainable~\cite{herbst}.
+  \item \textbf{A small loss is not generalization.} Models with the same MMD can differ widely in how many new valid samples they produce~\cite{raj}.
+  \item \textbf{Hardware.} Shallow IQP circuits trained in this way were run on up to 153 qubits. Local correlations were reproduced well, while global features degraded beyond 91 qubits~\cite{ballo}.
+\end{itemize}
+
+\begin{exercise}
+For one qubit and $U_\theta=e^{i\theta X}$, compute $\langle Z\rangle$ directly and from~\eqref{eq:iqp}.
+\end{exercise}
+
+\begin{exercise}
+Two qubits, gates $X_1$, $X_2$ and $X_1X_2$ with angles $\alpha,\beta,\gamma$. Show that $\langle Z_1Z_2\rangle=\cos2\alpha\cos2\beta$ and that $\langle Z_1\rangle=\cos2\alpha\cos2\gamma$. How can the model produce two bits that are individually random but always different?
+\end{exercise}

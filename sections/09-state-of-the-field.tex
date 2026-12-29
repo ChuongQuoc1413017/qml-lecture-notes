@@ -1,0 +1,76 @@
+\section{Where the field stands}\label{sec:state}
+
+\subsection{An honest benchmark}
+
+Suppose a quantum classifier reaches 95\% accuracy. Is that good? The number means nothing without comparison. Two controls are indispensable: a tuned or at least standard \emph{classical} model on the same splits, and the \emph{same circuit without its quantum ingredient}, for example with the entangling gates removed. A circuit of
+separate qubits is easily simulated, so if it performs equally well, entanglement was not the reason for the success.
+
+A large study of 12 popular quantum models on 160 data sets did exactly this~\cite{bowlesBench}. Out-of-the-box classical models outperformed the quantum classifiers overall, and removing entanglement often made no difference or even helped. Listing~\ref{lst:vqc} and the following table repeat the exercise in miniature.
+
+\lstinputlisting[caption={The variational classifier with a switch for entanglement (from \texttt{06\_benchmark.py}).},label=lst:vqc]{listings/vqc.py}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+  \toprule
+  Test accuracy & Two moons & Iris (hard pair) & Breast cancer (4 PCA)\\
+  \midrule
+  \benchmarktable
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The table shows means and standard deviations over ten random splits, with fixed default settings for every model. The variational classifier (VQC) works. It beats logistic regression on the curved classes of \emph{two moons}, as any nonlinear model should, and otherwise it is level with standard methods. The last row is the important one: within the uncertainty,
+entanglement makes no measurable difference. Three small data sets prove no general law, but they agree with the large study.
+
+\begin{remark}[A checklist]
+Before you believe a claim of quantum advantage in learning, including your own, ask: Were the classical baselines tuned with the same effort? Was all preprocessing fitted on training data only? Is there an ablation without entanglement? Are there error bars over splits \emph{and} initializations? Does the simulation include shot noise?
+Has a classical surrogate been tried? Does the effect grow with the number of qubits?
+\end{remark}
+
+\subsection{Generalization}
+
+For a model with $T$ trainable gates trained on $N$ samples, the generalization gap is with high probability at most of order $\sqrt{T/N}$, up to logarithmic factors~\cite{caro}. This is reassuring for small circuits: a few data suffice. But such uniform bounds have limits. Quantum networks, like classical ones, can fit random labels, and then a bound that depends only on
+the size of the model cannot explain why they generalize on real labels~\cite{gilGen}. Note also that a small gap is no advantage in itself. A model that cannot fit the data has a small gap too.
+
+\subsection{What is known about advantage}
+
+Table~\ref{tab:state} summarizes the situation in December 2026. We distinguish proofs, experiments, and simulations, and we mark preprints, which have not necessarily been checked by referees.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{5.0cm}}
+  \toprule
+  Setting & What has been shown & Main caveat\\
+  \midrule
+  Quantum data, quantum memory & Proven exponential savings in the number of experiments, with a demonstration on a superconducting processor~\cite{huangLearn}; a photonic experiment with $10^{11.8}$ times fewer samples than a scheme without entanglement~\cite{liuPhoton} & Special learning tasks; the comparison is with conventional measurements\\
+  Classical data, constructed problems & Provable speedups based on cryptographic assumptions~\cite{liu,molteni} & The problems are built for the purpose\\
+  Classical data, standard benchmarks & No accepted advantage; classical models are usually better~\cite{bowlesBench} & Only small systems can be tested\\
+  Massive classical data & Exponentially smaller \emph{memory} for certain classification and dimension-reduction tasks~\cite{zhao} (preprint) & Proofs and numerical evidence; needs error-corrected qubits\\
+  Generative models & Trainable families whose output is hard to simulate, with a 68-qubit experiment~\cite{huangGen} (preprint) & Learned distributions come from quantum circuits, not from everyday data\\
+  \bottomrule
+\end{tabular}
+\caption{Evidence for quantum advantage in learning, December 2026.}
+\label{tab:state}
+\end{table}
+
+Two lessons emerge. First, the strongest results use quantum resources where classical ones provably fail, such as joint measurements on several copies of a state, and not merely a large Hilbert space. Second, trainability and hardness must be considered \emph{together}. A framework that sorts models by whether they can be simulated, replaced by a surrogate, or
+neither is given in~\cite{masot}. It has also been argued that advantage is too narrow a goal, and that the field should first understand its models better~\cite{schuldGoal}.
+
+\subsection{Open questions}
+
+\begin{enumerate}
+  \item Are there \emph{natural} classical data sets with structure that quantum models exploit and classical models cannot? Symmetry is one guide for design~\cite{meyer,nguyen}, but symmetry also makes circuits easier to simulate.
+  \item Do good starting points make large circuits trainable without making them simulable?
+  \item How should generative quantum models be evaluated when their distribution cannot be computed? Models with a richer structure than IQP circuits already exist~\cite{huangSpectral}.
+  \item Which learning problems with quantum data matter in practice? Simulations suggest that a clear separation is within reach at 30 to 40 noisy qubits~\cite{danaci}.
+\end{enumerate}
+
+\begin{exercise}
+Choose a recent paper that reports an advantage for a quantum model on classical data. Apply the checklist. Which question has no answer in the paper?
+\end{exercise}
+
+\begin{exercise}
+Extend \texttt{06\_benchmark.py} by a classical surrogate: a linear model on the features $\cos(\omega\cdot x),\sin(\omega\cdot x)$ with the frequencies of Theorem~\ref{thm:fourier}. How does it compare with the VQC?
+\end{exercise}

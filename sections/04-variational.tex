@@ -1,0 +1,102 @@
+\section{Variational quantum models}\label{sec:variational}
+
+\begin{definition}[Variational quantum model]
+Let $U(x,\theta)$ be a circuit with data $x$ and trainable parameters $\theta$, and let $O$ be an observable. The \emph{variational quantum model} is
+\begin{equation}\label{eq:model}
+  f_\theta(x)=\bra{0^{n}}U^{\dagger}(x,\theta)\,O\,U(x,\theta)\ket{0^{n}}.
+\end{equation}
+\end{definition}
+
+Such circuits are also called \emph{quantum neural networks}. The model is trained in a loop between two computers (Figure~\ref{fig:loop}): the quantum computer estimates $f_\theta(x)$ and its derivatives,
+and the classical computer evaluates the loss and updates $\theta$, for example with Adam~\cite{adam}. The same loop with a Hamiltonian as observable and no data is the variational quantum
+eigensolver~\cite{peruzzo,kandala}.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.85\textwidth]{hybrid-loop}
+  \caption{The hybrid training loop.}
+  \label{fig:loop}
+\end{figure}
+
+\subsection{Variational models are linear in feature space}
+
+The name ``neural network'' can mislead. Consider a circuit that encodes once and then trains, $U(x,\theta)=W(\theta)S(x)$. Then
+\begin{equation}\label{eq:linear}
+  f_\theta(x)=\Tr\bigl(\rho(x)\,O_\theta\bigr),\qquad O_\theta=W^{\dagger}(\theta)\,O\,W(\theta).
+\end{equation}
+This is a \emph{linear} function of the feature vector $\rho(x)$. All nonlinearity in $x$ comes from the encoding; the trainable part only chooses a hyperplane.
+In particular, entangling gates do \emph{not} play the role of activation functions. They are linear operations like any other gate, and what they do is let $O_\theta$ act jointly on several qubits.
+Equation~\eqref{eq:linear} is the bridge to kernel methods in Section~\ref{sec:kernels}.
+
+\subsection{Variational models are Fourier series}
+
+One can also upload the data several times, with trainable gates in between (Figure~\ref{fig:reupload}). This is called \emph{data re-uploading}~\cite{perez}. What does it change? The answer, due to
+Schuld, Sweke and Meyer~\cite{schuldFourier}, is one of the most useful facts about these models.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.8\textwidth]{reuploading}
+  \caption{Data re-uploading with trainable blocks $W_l$ and encoding blocks $S(x)$.}
+  \label{fig:reupload}
+\end{figure}
+
+\begin{theorem}[Fourier form]\label{thm:fourier}
+Let $x\in\RR$ and $U(x,\theta)=W_L\,S(x)\,W_{L-1}\cdots W_1\,S(x)\,W_0$ with $S(x)=e^{-ixH}$, where $W_l=W_l(\theta)$ and $H$ has eigenvalues $\lambda_1,\dots,\lambda_d$. Then
+\begin{equation}\label{eq:fourier}
+  f_\theta(x)=\sum_{\omega\in\Omega}c_\omega(\theta)\,e^{i\omega x},\qquad
+  \Omega=\Bigl\{\sum_{l=1}^{L}(\lambda_{k_l}-\lambda_{j_l})\,:\,j_l,k_l\in\{1,\dots,d\}\Bigr\},
+\end{equation}
+with $c_{-\omega}=c_\omega^{*}$. The set of frequencies $\Omega$ depends only on the encoding.
+\end{theorem}
+
+\begin{proof}
+We may assume that $H$ is diagonal, $H=\diag(\lambda_1,\dots,\lambda_d)$: otherwise write $H=V\diag(\lambda)V^{\dagger}$ and absorb $V$ and $V^{\dagger}$ into the neighbouring trainable blocks. The $i$-th amplitude of the final state
+is a sum over paths $j=(j_1,\dots,j_L)$ through the circuit:
+\begin{equation}
+  \bigl(U\ket{0^n}\bigr)_i=\sum_{j_1,\dots,j_L}e^{-i(\lambda_{j_1}+\dots+\lambda_{j_L})x}\;(W_L)_{i,j_L}(W_{L-1})_{j_L,j_{L-1}}\cdots(W_1)_{j_2,j_1}(W_0)_{j_1,0}.
+\end{equation}
+Write $\Lambda_j=\sum_l\lambda_{j_l}$ and collect the matrix elements in $a_{ij}(\theta)$. Inserting this into~\eqref{eq:model} gives
+\begin{equation}
+  f_\theta(x)=\sum_{j,k}e^{i(\Lambda_k-\Lambda_j)x}\sum_{i,i'}a_{i'k}^{*}(\theta)\,O_{i'i}\,a_{ij}(\theta).
+\end{equation}
+Grouping the pairs $(j,k)$ with the same value $\omega=\Lambda_k-\Lambda_j$ yields~\eqref{eq:fourier}. Since $f_\theta$ is real, $c_{-\omega}=c^{*}_{\omega}$.
+\end{proof}
+
+\begin{corollary}\label{cor:pauli}
+If $S(x)=R_P(x)$ is a Pauli rotation applied $L$ times, then $f_\theta$ is a trigonometric polynomial of degree at most $L$.
+\end{corollary}
+
+\begin{proof}
+Here $H=P/2$ has eigenvalues $\pm\frac12$. Each difference $\lambda_k-\lambda_j$ is $-1$, $0$ or $1$, and a sum of $L$ of them is an integer between $-L$ and $L$.
+\end{proof}
+
+The encoding decides \emph{which} frequencies are available, and the trainable blocks decide \emph{how much} of each is used. No amount of training can create a missing frequency.
+
+\subsection{Example: fitting a function}
+
+\lstinputlisting[caption={A re-uploading model with one qubit (from \texttt{01\_fourier\_models.py}).},label=lst:reupload]{listings/reupload.py}
+
+Figure~\ref{fig:expfourier} tests the theorem. On the left, the Fourier coefficients of 100 random models stop exactly at $k=L$; beyond it they vanish to machine precision. On the right, the
+model is trained on 40 noisy samples of $g(x)=0.5\sin x+0.35\cos3x$. With $L=1$ the frequency 3 is out of reach, and all five random starts end at the same poor fit, with a mean squared test error of $0.067$. With
+$L=3$ the error is $0.0012$.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=.92\textwidth]{exp-fourier}
+  \caption{Left: average size of the Fourier coefficients of random re-uploading models. Right: fits to noisy samples (dots) of a target with frequencies 1 and 3.}
+  \label{fig:expfourier}
+\end{figure}
+
+\begin{remark}[Classical surrogates]
+Theorem~\ref{thm:fourier} cuts both ways. If $\Omega$ is known and not too large, one can fit the coefficients $c_\omega$ \emph{classically}, or replace a trained quantum model by its Fourier series. Such
+\emph{classical surrogates}~\cite{schreiber} and random Fourier features~\cite{sweke} are natural competitors, and any claim for a variational model should be compared with them.
+\end{remark}
+
+\begin{exercise}
+Two features are encoded as $S(x_1,x_2)=R_Y(x_1)\otimes R_Y(x_2)$, applied $L$ times. How many frequency vectors $(\omega_1,\omega_2)$ can appear? Generalize to $N$ features, and compare with
+the number of parameters of a circuit of moderate size.
+\end{exercise}
+
+\begin{exercise}
+Replace the $L$ encoding gates by $R_X(x),R_X(3x),R_X(9x),\dots$ What is the largest frequency? Why does this not contradict Corollary~\ref{cor:pauli}, and what is the price?
+\end{exercise}
