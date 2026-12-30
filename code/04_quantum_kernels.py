@@ -88,12 +88,21 @@ models = {
     "Angle kernel (product)": (SVC(), {"svc__C": [.1, 1, 10], "svc__kernel": [fidelity_kernel(angle_map, s) for s in scales]}),
     "IQP kernel (entangled)": (SVC(), {"svc__C": [.1, 1, 10], "svc__kernel": [fidelity_kernel(iqp_map, s) for s in scales]}),
 }
-scores = {}
+scores, splits = {}, {}
 for name, (svc, grid) in models.items():
     search = GridSearchCV(make_pipeline(StandardScaler(), svc), grid, cv=3)     # inner loop: tuning
     s = cross_val_score(search, X, y, cv=folds)                                 # outer loop: testing
-    scores[name] = (s.mean(), s.std())
+    scores[name] = (s.mean(), s.std()); splits[name] = list(s)
     print(f"{name:24s} {s.mean():.3f} +- {s.std():.3f}")
+
+# %% [markdown]
+# The standard deviation over splits says how much a single accuracy varies, not how well a difference between two models is known.
+# For that we compare the models split by split, with an interval that is corrected for the overlap of the training sets.
+
+# %%
+gains = {name: corrected_interval(np.array(s) - np.array(splits["Linear SVM"]), 1/4) for name, s in splits.items() if name != "Linear SVM"}
+gains["IQP minus angle kernel"] = corrected_interval(np.array(splits["IQP kernel (entangled)"]) - np.array(splits["Angle kernel (product)"]), 1/4)
+for name, (m, lo, hi) in gains.items(): print(f"{name:24s} {m:+.3f}  95% interval [{lo:+.3f}, {hi:+.3f}]")
 
 # %% [markdown]
 # ### Concentration
@@ -114,5 +123,5 @@ ax.semilogy(ns, (3/8)**ns - (1/4)**ns, color=RED, lw=1)
 for key, c, m, lab in (("angle", RED, "o", "angle map"), ("iqp", VIOLET, "^", "entangled map"), ("scaled", BLUE, "s", r"angle map, inputs$/\sqrt{n}$")):
     ax.semilogy(ns, [np.var(k) for k in curves[key]], m, ls="" if key == "angle" else ":", color=c, ms=4, label=lab)
 ax.set(xlabel="qubits $n$", ylabel="variance of $k(x,x')$", ylim=(1e-7, 1)); ax.legend(fontsize=8, loc="lower left"); save_figure(fig, "exp-concentration")
-save_results("kernels", scores=scores, gap_circuit=gap_circuit, gap_closed=gap_closed, smallest=smallest,
+save_results("kernels", scores=scores, splits=splits, gains=gains, gap_circuit=gap_circuit, gap_closed=gap_closed, smallest=smallest,
              variances={k: [np.var(v) for v in c] for k, c in curves.items()}, means={k: [np.mean(v) for v in c] for k, c in curves.items()})

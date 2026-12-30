@@ -5,7 +5,7 @@
 Suppose a quantum classifier reaches 95\% accuracy. Is that good? The number means nothing without comparison. Two controls are indispensable: a tuned or at least standard \emph{classical} model on the same splits, and the \emph{same circuit without its quantum ingredient}, for example with the entangling gates removed. A circuit of
 separate qubits is easily simulated, so if it performs equally well, entanglement was not the reason for the success.
 
-A large study of 12 popular quantum models on 160 data sets did exactly this~\cite{bowlesBench}. Out-of-the-box classical models outperformed the quantum classifiers overall, and removing entanglement often made no difference or even helped. Listing~\ref{lst:vqc} and the following table repeat the exercise in miniature.
+A large study of 12 popular quantum models on 160 data sets, generated from 6 classification tasks, did exactly this~\cite{bowlesBench}. Out-of-the-box classical models outperformed the quantum classifiers overall, and removing entanglement often made no difference or even helped. Listing~\ref{lst:vqc} and the following table repeat the exercise in miniature.
 
 \lstinputlisting[caption={The variational classifier with a switch for entanglement (from \texttt{06\_benchmark.py}).},label=lst:vqc]{listings/vqc.py}
 
@@ -20,8 +20,11 @@ A large study of 12 popular quantum models on 160 data sets did exactly this~\ci
 \end{tabular}
 \end{center}
 
-The table shows means and standard deviations over ten random splits, with fixed default settings for every model. The variational classifier (VQC) works. It beats logistic regression on the curved classes of \emph{two moons}, as any nonlinear model should, and otherwise it is level with standard methods. The last row is the important one: within the uncertainty,
-entanglement makes no measurable difference. Three small data sets prove no general law, but they agree with the large study.
+The upper part shows means and standard deviations over ten random splits, with fixed default settings for every model. The quantum models are trained from three random starts on every split, and the starts are averaged first; the spread between starts is at most 0.02. The variational classifier (VQC) works. It beats logistic regression on the curved classes of
+\emph{two moons}, by $0.106$ $[0.027,0.185]$, as any nonlinear model should; every other 95\% interval for a difference between the VQC and a classical model contains zero.
+
+The last two rows are the important ones. They compare the circuits with and without entanglement on the same splits, again with a corrected 95\% interval. We see no gain from entanglement. How much this says depends on the data set: on \emph{breast cancer} a gain of more than about one point is excluded, whereas on \emph{two moons} and \emph{iris} a gain of up to four
+points would have gone unnoticed. More importantly, a Gaussian SVM with default settings already reaches 92\% to 96\% on all three tasks, so there is little room for any model to show an advantage. Our table illustrates the method and the result of the large study; it is not an independent test of it.
 
 \begin{remark}[A checklist]
 Before you believe a claim of quantum advantage in learning, including your own, ask: Were the classical baselines tuned with the same effort? Was all preprocessing fitted on training data only? Is there an ablation without entanglement? Are there error bars over splits \emph{and} initializations? Does the simulation include shot noise?
@@ -67,10 +70,10 @@ neither is given in~\cite{masot}. It has also been argued that advantage is too 
   \item Which learning problems with quantum data matter in practice? Simulations suggest that a clear separation is within reach at 30 to 40 noisy qubits~\cite{danaci}.
 \end{enumerate}
 
-\begin{exercise}
+\begin{exercise}\label{ex:paper}
 Choose a recent paper that reports an advantage for a quantum model on classical data. Apply the checklist. Which question has no answer in the paper?
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:surrogate}
 Extend \texttt{06\_benchmark.py} by a classical surrogate: a linear model on the features $\cos(\omega\cdot x),\sin(\omega\cdot x)$ with the frequencies of Theorem~\ref{thm:fourier}. How does it compare with the VQC?
 \end{exercise}

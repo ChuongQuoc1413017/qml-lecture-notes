@@ -18,8 +18,8 @@ A symmetric function $k(x,x')$ is a (positive semidefinite) \emph{kernel} if for
 \end{equation}
 \end{definition}
 
-A kernel measures \emph{similarity}, not distance: it is an inner product of feature vectors. Classical examples are the linear kernel $x\cdot x'$, the polynomial kernel $(r+\gamma\,x\cdot x')^{q}$ with $r\ge0$, and the Gaussian kernel
-$\exp(-\gamma\norm{x-x'}^{2})$.
+A kernel measures \emph{similarity}, not distance: it is an inner product of feature vectors. Classical examples are the linear kernel $x\cdot x'$, the polynomial kernel $(r+\gamma\,x\cdot x')^{q}$ with $r\ge0$, $\gamma>0$ and an integer $q\ge1$, and the Gaussian kernel
+$\exp(-\gamma\norm{x-x'}^{2})$ with $\gamma>0$.
 
 \begin{definition}[Fidelity kernel]
 For a quantum feature map $\rho(x)=\proj{\phi(x)}$, the \emph{fidelity kernel} is
@@ -69,7 +69,7 @@ Inserting this form into~\eqref{eq:regularized} leaves a problem for the $N$ num
 This holds for every encoding.
 
 \begin{corollary}
-On the same feature map and with the same regularization, a kernel machine attains a regularized training objective~\eqref{eq:regularized} at least as low as any variational model with $A=O_\theta$.
+Let $\ell$ be convex in its first argument. On the same feature map and with the same regularization, a kernel machine trained to its optimum attains a regularized training objective~\eqref{eq:regularized} at least as low as any variational model with $A=O_\theta$.
 \end{corollary}
 
 \begin{remark}
@@ -102,16 +102,17 @@ The usual demonstration separates two of the three iris species. If one picks \e
 inside each training fold, hyperparameters are tuned in an inner cross-validation, and the accuracy is measured in an outer one with 20 splits:
 
 \begin{center}
-\begin{tabular}{lc}
+\begin{tabular}{lcc}
   \toprule
-  Model & Test accuracy (mean $\pm$ standard deviation over splits)\\
+  Model & Test accuracy & Difference to linear SVM\\
   \midrule
   \kerneltable
   \bottomrule
 \end{tabular}
 \end{center}
 
-The four numbers cannot be distinguished: the differences are much smaller than the variation between splits. The honest conclusion is that this data set gives no reason to prefer a quantum kernel, entangled or not.
+The first column shows the mean and the standard deviation over splits. The second compares each model with the linear one split by split and gives a 95\% interval, corrected for the fact that the training sets of different splits overlap~\cite{nadeau}. All intervals contain zero, and so does the one for the difference between the entangled and the product kernel,
+$-0.010$ $[-0.040,+0.020]$. With 100 flowers, differences below about three to four points cannot be detected. The honest conclusion is that this data set gives no reason to prefer a quantum kernel, entangled or not.
 
 \subsection{Exponential concentration}
 
@@ -128,7 +129,7 @@ Let all differences $x_i-x'_i$ be independent and uniform modulo $2\pi$. Then th
 This is the calculation of Proposition~\ref{prop:local}, with $\theta_i=x_i-x_i'$.
 \end{proof}
 
-With $M\ll2^{n}$ shots nearly all estimated entries off the diagonal are zero. The estimated kernel matrix is then the identity, whatever the data. The machine memorizes the training set, and its prediction for a new point does not depend on that point.
+With $M\ll2^{n}$ shots nearly all estimated entries off the diagonal are zero. If even $MN^{2}\ll2^{n}$ for $N$ training points, the estimated kernel matrix is with high probability exactly the identity, whatever the data. The machine memorizes the training set, and its prediction for a typical new point does not depend on that point.
 
 Figure~\ref{fig:concentration} confirms the formula and shows that an entangled map concentrates as well. Shrinking the inputs, here by $1/\sqrt n$, keeps the kernel from concentrating so quickly. But small angles also make the feature map simpler, and its kernel closer to a classical one:
 for small arguments $\prod_i\cos^{2}\frac{x_i-x'_i}2\approx\exp\bigl(-\frac14\norm{x-x'}^{2}\bigr)$, the Gaussian kernel. The tension between trainability and classical simulability is back. For a detailed review see~\cite{tanner}.
@@ -140,10 +141,10 @@ for small arguments $\prod_i\cos^{2}\frac{x_i-x'_i}2\approx\exp\bigl(-\frac14\no
   \label{fig:concentration}
 \end{figure}
 
-\begin{exercise}
+\begin{exercise}\label{ex:gauss}
 Show that $\prod_i\cos^{2}\frac{t_i}2=\exp\bigl(-\frac14\norm t^{2}+O(\norm t^{4})\bigr)$. Which value of $\gamma$ in the Gaussian kernel does this correspond to?
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:zeroshots}
 An entry of the kernel matrix equals $2^{-n}$. What is the probability that $M$ shots all miss the outcome $0^{n}$? Evaluate it for $n=20$ and $M=10^{4}$.
 \end{exercise}

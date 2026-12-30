@@ -8,10 +8,10 @@
 
     cd code
     pip install -r requirements.txt      # ideally in a fresh environment
-    python 01_fourier_models.py          # each script takes less than a minute on a laptop
+    python 01_fourier_models.py          # one to two minutes per script on a laptop (05: about four)
     python build.py                      # listings, tables, notebooks
     python make_concept_figures.py       # explanatory diagrams
-    pytest -q                            # independent checks of formulas and quoted numbers
+    pytest -q                            # independent checks of formulas, listings and quoted numbers
 
 | Folder | Content |
 |---|---|

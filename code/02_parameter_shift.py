@@ -38,7 +38,10 @@ def parameter_shift(f, theta, s=np.pi / 2):
 theta = np.random.default_rng(1).uniform(0, 2*np.pi, (3, n))
 exact = np.array(jax.grad(cost)(jnp.array(theta)))
 errors = {s: float(np.abs(parameter_shift(cost, theta, s) - exact).max()) for s in (np.pi/2, 1.0, 0.3)}
-wrong = max(abs(2 * exact.ravel() - exact.ravel()))     # the prefactor 1/sin(s) of the 2022 notes is off by a factor of 2
+def shift_2022(f, theta, s=np.pi / 2):                     # the rule of the 2022 notes, with prefactor 1/sin(s)
+    units = np.eye(theta.size).reshape(-1, *theta.shape)
+    return np.array([(f(theta + s*e) - f(theta - s*e)) / np.sin(s) for e in units]).reshape(theta.shape)
+wrong = float(np.abs(shift_2022(cost, theta) - exact).max())
 print("max error of the shift rule:", errors); print("max error with prefactor 1/sin(s):", wrong)
 
 # %% [markdown]

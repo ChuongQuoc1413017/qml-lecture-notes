@@ -1,4 +1,4 @@
-"""Shared helpers: paths, plot style, a small Adam optimiser, and result export."""
+"""Shared helpers: paths, plot style, a small Adam optimiser, intervals for paired comparisons, and result export."""
 import json
 import os
 from pathlib import Path
@@ -7,6 +7,8 @@ os.environ.setdefault("JAX_PLATFORMS", "cpu")
 import jax
 import jax.numpy as jnp
 import matplotlib
+import numpy as np
+from scipy.stats import t as student_t
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -28,6 +30,13 @@ def save_figure(fig, name):
 def save_results(name, **values):
     """Store the numbers quoted in the notes, so text and code cannot drift apart."""
     (RESULTS / f"{name}.json").write_text(json.dumps(values, indent=2, default=float) + "\n")
+
+
+def corrected_interval(differences, test_to_train):
+    """Mean and 95% interval of a paired difference over random splits. The splits share training data, so the usual
+    variance s^2/K is replaced by (1/K + n_test/n_train) s^2 (Nadeau and Bengio, 2003)."""
+    d = np.asarray(differences, float); half = student_t.ppf(.975, len(d) - 1) * np.sqrt((1/len(d) + test_to_train) * d.var(ddof=1))
+    return d.mean(), d.mean() - half, d.mean() + half
 
 
 def adam(loss, params, steps, lr=0.05, b1=0.9, b2=0.999, eps=1e-8):

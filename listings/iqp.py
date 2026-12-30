@@ -1,7 +1,7 @@
 def pair_generators(n):
     """Bit vectors g_j of all one- and two-body gates X_i and X_i X_k."""
     subsets = [s for k in (1, 2) for s in itertools.combinations(range(n), k)]
-    G = np.zeros((len(subsets), n), int)
+    G = np.zeros((len(subsets), n))
     for j, s in enumerate(subsets):
         G[j, list(s)] = 1
     return G
@@ -17,7 +17,7 @@ def mmd_loss(theta, G, data, key, sigma, n_a=256, n_z=512):
     ka, kz = jax.random.split(key)
     p = (1 - np.exp(-1 / (2 * sigma**2))) / 2
     n = G.shape[1]
-    A = jax.random.bernoulli(ka, p, (n_a, n)).astype(int)
-    z = jax.random.bernoulli(kz, 0.5, (n_z, n)).astype(int)
+    A = jax.random.bernoulli(ka, p, (n_a, n)).astype(float)
+    z = jax.random.bernoulli(kz, 0.5, (n_z, n)).astype(float)
     target = (1 - 2 * ((data @ A.T) % 2)).mean(0)
     return jnp.mean((z_expectations(theta, G, A, z) - target) ** 2)

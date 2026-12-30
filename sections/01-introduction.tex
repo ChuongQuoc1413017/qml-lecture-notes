@@ -2,7 +2,7 @@
 
 Quantum machine learning (QML) studies learning algorithms that use a quantum computer. When the first version of these notes was written in early
 2022, the subject was mostly about building models: choose a circuit, train it like a neural network, and hope that the exponentially large Hilbert space helps.
-Since then the field has learned much about when this hope is justified. Generic circuits cannot be trained. Many circuits that can be trained can also
+Since then the field has learned much about when this hope is justified. Generic circuits have flat landscapes and cannot be trained from random parameters. Many circuits that can be trained can also
 be simulated classically. Careful benchmarks on ordinary data mostly favour classical methods. At the same time, provable advantages have been found
 for learning from \emph{quantum} data, and new generative models avoid several of the old obstacles.
 
@@ -16,7 +16,7 @@ For broader treatments we recommend the tutorial~\cite{du} and the reviews~\cite
 self-contained proofs, follows Mele's tutorial on the Haar measure~\cite{mele}, which is also the best companion to Section~\ref{sec:plateaus}.
 
 \paragraph{How to use the code} The folder \texttt{code/} contains six scripts, each also as an executed notebook. They use PennyLane~\cite{pennylane} and run on a laptop in
-under a minute each. The listings in the text are extracted from these scripts, so what you read is what was run. Appendix~\ref{app:code} gives the details.
+one to two minutes each, except for the generative example, which repeats its training ten times and needs about four. Some experience with Python and NumPy is assumed; JAX appears only where gradients are needed. The listings in the text are extracted from these scripts, so what you read is what was run. Appendix~\ref{app:code} gives the details.
 
 \subsection{Notation and preliminaries}
 

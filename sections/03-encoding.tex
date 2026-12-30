@@ -7,7 +7,7 @@ all: we will see that it fixes both the functions a variational model can repres
 A \emph{quantum feature map} is a map $x\mapsto\ket{\phi(x)}=S(x)\ket{0^{n}}$, where $S(x)$ is a circuit that depends on the data. We also write $\rho(x)=\proj{\phi(x)}$.
 \end{definition}
 
-\paragraph{Amplitude encoding} A vector $x\in\RR^{N}$ with $N=2^{n}$ is stored in the amplitudes of only $n=\log_2N$ qubits:
+\paragraph{Amplitude encoding} A vector $x\in\RR^{N}$, $x\ne0$, with $N=2^{n}$ is stored in the amplitudes of only $n=\log_2N$ qubits:
 \begin{equation}
   \ket{\phi(x)}=\frac{1}{\norm{x}}\sum_{i=1}^{N}x_i\ket{i}.
 \end{equation}
@@ -49,7 +49,7 @@ with diagonal gates $e^{-ix_iZ_i/2}$ and $e^{-ix_ix_jZ_iZ_j/2}$. The full layer 
 \end{tabular}
 \end{center}
 
-\begin{exercise}
+\begin{exercise}\label{ex:period}
 For the angle encoding~\eqref{eq:angle}, show that $\ket{\phi(x)}$ and $\ket{\phi(x+2\pi e_i)}$ are the same physical state, where $e_i$ is a unit vector.
 What goes wrong if a feature takes values between $0$ and $100$ and is not rescaled?
 \end{exercise}

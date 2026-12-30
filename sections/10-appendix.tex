@@ -22,8 +22,8 @@ The scripts and notebooks belong to the following sections.
 \end{tabular}
 \end{center}
 
-To repeat everything, install the packages in \texttt{code/requirements.txt} and run the scripts in \texttt{code/}. The command \texttt{python build.py} then rebuilds the listings, tables and notebooks. The file \texttt{test\_notes.py} checks the main formulas with independent code that uses only
-NumPy; run it with \texttt{pytest}. All circuits are simulated without noise. Shot noise is included only in Section~\ref{sec:gradients}.
+To repeat everything, install the packages in \texttt{code/requirements.txt} and run the scripts in \texttt{code/}. The command \texttt{python build.py} then rebuilds the listings, tables and notebooks. The file \texttt{test\_notes.py} checks the main formulas with independent NumPy code, and compares
+the listings with it; run it with \texttt{pytest}. All circuits are simulated without noise. Shot noise is included only in Section~\ref{sec:gradients}.
 
 \paragraph{A note on continuous variables} The first version of these notes fitted a function with a photonic, continuous-variable network~\cite{killoran}. That example relied on a simulator plugin and an interface that are not part of current PennyLane. The re-uploading model of Section~\ref{sec:variational} replaces it and has the advantage that its
 abilities can be stated exactly.

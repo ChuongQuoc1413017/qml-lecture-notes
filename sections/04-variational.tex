@@ -59,7 +59,7 @@ Write $\Lambda_j=\sum_l\lambda_{j_l}$ and collect the matrix elements in $a_{ij}
 \begin{equation}
   f_\theta(x)=\sum_{j,k}e^{i(\Lambda_k-\Lambda_j)x}\sum_{i,i'}a_{i'k}^{*}(\theta)\,O_{i'i}\,a_{ij}(\theta).
 \end{equation}
-Grouping the pairs $(j,k)$ with the same value $\omega=\Lambda_k-\Lambda_j$ yields~\eqref{eq:fourier}. Since $f_\theta$ is real, $c_{-\omega}=c^{*}_{\omega}$.
+Grouping the pairs $(j,k)$ with the same value $\omega=\Lambda_k-\Lambda_j$ yields~\eqref{eq:fourier}. Since $f_\theta$ is real, $f_\theta=f_\theta^{*}$; exponentials with different frequencies are linearly independent, so comparing coefficients gives $c_{-\omega}=c^{*}_{\omega}$.
 \end{proof}
 
 \begin{corollary}\label{cor:pauli}
@@ -92,11 +92,11 @@ Theorem~\ref{thm:fourier} cuts both ways. If $\Omega$ is known and not too large
 \emph{classical surrogates}~\cite{schreiber} and random Fourier features~\cite{sweke} are natural competitors, and any claim for a variational model should be compared with them.
 \end{remark}
 
-\begin{exercise}
+\begin{exercise}\label{ex:freqvec}
 Two features are encoded as $S(x_1,x_2)=R_Y(x_1)\otimes R_Y(x_2)$, applied $L$ times. How many frequency vectors $(\omega_1,\omega_2)$ can appear? Generalize to $N$ features, and compare with
 the number of parameters of a circuit of moderate size.
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:ternary}
 Replace the $L$ encoding gates by $R_X(x),R_X(3x),R_X(9x),\dots$ What is the largest frequency? Why does this not contradict Corollary~\ref{cor:pauli}, and what is the price?
 \end{exercise}

@@ -5,7 +5,7 @@ Training needs derivatives. In a simulator they come from automatic differentiat
 \subsection{The parameter-shift rule}
 
 \begin{theorem}[Parameter-shift rule~\cite{mitarai,schuldGrad}]\label{thm:shift}
-Let a circuit contain the gate $R_P(\theta)=e^{-i\theta P/2}$ with $P^{2}=\Id$, and let $C(\theta)$ be the expectation value of an observable as a function of this one parameter. Then for every $s$ that is not a multiple of $\pi$
+Let a circuit contain the gate $R_P(\theta)=e^{-i\theta P/2}$ with $P=P^{\dagger}$ and $P^{2}=\Id$, and let $C(\theta)$ be the expectation value of an observable as a function of this one parameter. Then for every $s$ that is not a multiple of $\pi$
 \begin{equation}\label{eq:shift}
   \frac{dC}{d\theta}=\frac{C(\theta+s)-C(\theta-s)}{2\sin s}.
 \end{equation}
@@ -56,6 +56,6 @@ it can be achieved~\cite{bowlesBackprop}. The generative models of Section~\ref{
 The quantum natural gradient~\cite{stokes} rescales the gradient by the geometry of the state space and often needs fewer steps. It does not remove the problem of the next section~\cite{saem}.
 \end{remark}
 
-\begin{exercise}
+\begin{exercise}\label{ex:shiftvar}
 Let $C(\theta)=\cos\theta$. Write down the parameter-shift estimator for $s=\pi/2$ and for $s=0.1$, and compute both variances from~\eqref{eq:shiftvar} at $\theta=\pi/2$ with outcomes $\pm1$.
 \end{exercise}

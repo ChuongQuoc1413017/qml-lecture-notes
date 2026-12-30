@@ -26,19 +26,22 @@ def notebook(path):
             if body.strip(): nb.cells.append(nbformat.v4.new_code_cell(body.strip("\n")))
     for i, c in enumerate(nb.cells): c["id"] = f"cell-{i}"
     (HERE / "notebooks").mkdir(exist_ok=True)
-    NotebookClient(nb, timeout=300, kernel_name="python3", resources={"metadata": {"path": str(HERE / "notebooks")}}).execute()
+    NotebookClient(nb, timeout=1200, kernel_name="python3", resources={"metadata": {"path": str(HERE / "notebooks")}}).execute()
     for c in nb.cells: c.metadata.pop("execution", None)
     nbformat.write(nb, HERE / "notebooks" / f"{path.stem}.ipynb"); return path.stem
 
 def tables():
     load = lambda n: json.loads((ROOT / "results" / f"{n}.json").read_text()); pm = lambda v: f"${v[0]:.3f}\\pm{v[1]:.3f}$"
-    b = load("benchmark"); names = list(b); out = ["\\newcommand{\\benchmarktable}{%"]
-    for k in b[names[0]]:
-        if k == "entanglement gain": out.append("\\midrule")
-        out.append({"entanglement gain": "Paired gain from entanglement"}.get(k, k) + " & " + " & ".join(pm(b[d][k]) for d in names) + " \\\\")
-    out += ["}", "\\newcommand{\\kerneltable}{%"] + [f"{k} & {pm(v)} \\\\" for k, v in load("kernels")["scores"].items()]
+    ci = lambda v: f"${v[0]:+.3f}$ $[{v[1]:+.3f},{v[2]:+.3f}]$"
+    b = load("benchmark"); names = list(b["scores"]); out = ["\\newcommand{\\benchmarktable}{%"]
+    out += [k + " & " + " & ".join(pm(b["scores"][d][k]) for d in names) + " \\\\" for k in b["scores"][names[0]]] + ["\\midrule"]
+    gain = [ci(b["gains"][d]["entanglement"]).split(" ") for d in names]
+    out += ["Gain from entanglement & " + " & ".join(g[0] for g in gain) + " \\\\", "\\quad 95\\% interval & " + " & ".join(g[1] for g in gain) + " \\\\"]
+    q = load("kernels"); out += ["}", "\\newcommand{\\kerneltable}{%"]
+    out += [f"{k} & {pm(v)} & {ci(q['gains'][k]) if k in q['gains'] else '---'} \\\\" for k, v in q["scores"].items()]
     q = load("iqp"); out += ["}", "\\newcommand{\\iqptable}{%"]
-    for k in q["chain"]: out.append(k[0].upper() + k[1:] + " & " + " & ".join(f"{q[d][k][1]:.3f} & ${q[d][k][0]*1000:.1f}$" for d in ("chain", "patterns")) + " \\\\")
+    q = q["summary"]; mmd = lambda v: f"${1000*v[0]:.1f}\\pm{1000*v[1]:.1f}$"
+    for k in q["chain"]: out.append(k[0].upper() + k[1:] + " & " + " & ".join(f"{pm(q[d][k]['two_body'])} & {mmd(q[d][k]['mmd'])}" for d in ("chain", "patterns")) + " \\\\")
     (ROOT / "results" / "tables.tex").write_text("\n".join(out + ["}"]) + "\n")
 
 tables()

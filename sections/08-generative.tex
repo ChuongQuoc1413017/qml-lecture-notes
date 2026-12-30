@@ -49,7 +49,7 @@ The states $\ket{\tilde z}=H^{\otimes n}\ket z$ are common eigenvectors, $X^{g}\
 $\exp\bigl(i\sum_j\theta_j((-1)^{a\cdot g_j}-1)(-1)^{g_j\cdot z}\bigr)$. The left-hand side is real, so only the real part survives.
 \end{proof}
 
-The average in~\eqref{eq:iqp} is estimated by drawing random strings $z$. The cosine is bounded, so by Hoeffding's inequality $O(1/\epsilon^{2})$ samples give precision $\epsilon$, independently of $n$. The formula can be differentiated automatically. No parameter shifts are needed.
+The average in~\eqref{eq:iqp} is estimated by drawing random strings $z$. The cosine is bounded, so by Hoeffding's inequality $O(\log(1/\delta)/\epsilon^{2})$ samples give precision $\epsilon$ with probability at least $1-\delta$, independently of $n$. The formula can be differentiated automatically. No parameter shifts are needed.
 
 \subsection{A loss made of expectation values}
 
@@ -73,10 +73,15 @@ with which models of up to a thousand qubits have been trained.
 
 \subsection{Example: 40 qubits on a laptop}
 
-A state vector of 40 qubits fills about 18 terabytes. The code trains a 40-qubit model with all 820 one- and two-body gates in well under a minute. First it compares~\eqref{eq:iqp} with an exact simulation for six qubits: the largest difference over all 64 strings is about $10^{-14}$. Then it learns two data sets of 1000 strings
-each. In \emph{chain}, neighbouring bits agree with probability $0.85$. In \emph{patterns}, the strings are noisy copies of four random patterns. The baseline is a model with independent bits and the correct marginals.
+A state vector of 40 qubits fills about 18 terabytes. The code trains a 40-qubit model with all 820 one- and two-body gates in under a minute per data set. First it compares~\eqref{eq:iqp} with an exact simulation for six qubits: the largest difference over all 64 strings is about $10^{-14}$. Then it learns two kinds of data, with 1000 strings
+per data set. In \emph{chain}, neighbouring bits agree with probability $0.85$. In \emph{patterns}, the strings are noisy copies of four random patterns. Everything is repeated for five
+data sets of each kind, with new patterns each time.
+
+We compare with three classical models. \emph{Independent bits} with the correct marginals know no correlations. A \emph{Chow--Liu tree}~\cite{chowliu} connects the bits by a tree, chosen by mutual information, and uses only the pairwise statistics along its edges; it has 79 parameters. A \emph{mixture of four product distributions}, fitted by the EM algorithm, has 163
+parameters and is told the correct number of patterns. All three are easy to sample on any computer.
 
 \begin{center}
+\small
 \begin{tabular}{lcccc}
   \toprule
   & \multicolumn{2}{c}{Chain} & \multicolumn{2}{c}{Patterns}\\
@@ -87,17 +92,21 @@ each. In \emph{chain}, neighbouring bits agree with probability $0.85$. In \emph
 \end{tabular}
 \end{center}
 
-All numbers refer to an independent test set; the two-body error is the root-mean-square error of the 780 correlators $\langle Z_iZ_k\rangle$. The last row shows how well the training set itself predicts the test set, the best one can expect with 1000 samples.
+The table shows means and standard deviations over the five data sets. All numbers refer to independent test sets of 1000 strings; the two-body error is the root-mean-square error of the 780 correlators $\langle Z_iZ_k\rangle$. The MMD is averaged over five draws of the strings $a$ and $z$, since a single draw fluctuates by about 10\%. The last two rows give the scale. The training set
+predicts the test set with the sampling error of both sets. The true distribution, whose expectation values are known in closed form, has only the error of the finite test set. This is the floor; a model that smooths the training data in the right way can be better than the training set itself.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=.82\textwidth]{exp-iqp}
-  \caption{Two-body correlators of the trained 40-qubit model against test data. A perfect model lies on the diagonal.}
+  \caption{Two-body correlators of the models against test data, for the first data set of each kind. A perfect model lies on the diagonal.}
   \label{fig:expiqp}
 \end{figure}
 
-Figure~\ref{fig:expiqp} shows the correlators one by one. On \emph{chain} the model learns most of the correlations but underestimates the strongest ones. The loss hardly changed during this training, although the correlators improved, so the loss alone would have given the wrong impression. On \emph{patterns} the model clearly beats independent bits and is still far
-from the data. A model can be scalable to train and nevertheless not flexible enough, or stuck. Scalability is not quality.
+The result is sobering. The trained circuit clearly beats independent bits on both tasks. But on \emph{chain} the tree is nearly as good as the true distribution, with a tenth of the parameters, while the circuit underestimates the strongest correlations (Figure~\ref{fig:expiqp}). On \emph{patterns} the circuit is level with the tree, and the mixture reaches the quality of the training set.
+Each classical winner has the structure of its task built in, so this is not a contest on neutral ground; but it shows that both tasks are classically easy, and that this circuit does not solve them. We cannot tell from these data whether the family of one- and two-body gates is too small or the optimizer is stuck.
+
+What the example does show is that training \emph{scales}: 820 parameters and 40 qubits are no obstacle for a laptop. It does not show that the trained circuit is worth sampling. Scalability is not quality. Note also that the loss can mislead: on \emph{chain}, training lowered the held-out $\mathrm{MMD}^{2}$ by between 7\% and 33\%, depending on the data set, while the two-body error
+fell by 21\% to 30\% every time.
 
 \subsection{Caveats}
 
@@ -108,10 +117,10 @@ from the data. A model can be scalable to train and nevertheless not flexible en
   \item \textbf{Hardware.} Shallow IQP circuits trained in this way were run on up to 153 qubits. Local correlations were reproduced well, while global features degraded beyond 91 qubits~\cite{ballo}.
 \end{itemize}
 
-\begin{exercise}
+\begin{exercise}\label{ex:onequbit}
 For one qubit and $U_\theta=e^{i\theta X}$, compute $\langle Z\rangle$ directly and from~\eqref{eq:iqp}.
 \end{exercise}
 
-\begin{exercise}
+\begin{exercise}\label{ex:twobits}
 Two qubits, gates $X_1$, $X_2$ and $X_1X_2$ with angles $\alpha,\beta,\gamma$. Show that $\langle Z_1Z_2\rangle=\cos2\alpha\cos2\beta$ and that $\langle Z_1\rangle=\cos2\alpha\cos2\gamma$. How can the model produce two bits that are individually random but always different?
 \end{exercise}

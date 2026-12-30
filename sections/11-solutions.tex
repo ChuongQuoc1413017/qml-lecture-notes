@@ -1,0 +1,36 @@
+\section{Solutions to the exercises}\label{app:solutions}
+
+\paragraph{Exercise~\ref{ex:period}} Replacing $x_i$ by $x_i+2\pi$ changes $\cos\frac{x_i}2$ and $\sin\frac{x_i}2$ into $-\cos\frac{x_i}2$ and $-\sin\frac{x_i}2$. The state is multiplied by $-1$, a global phase, so $\rho(x)$ does not change. A feature between 0 and 100 runs through almost 16 periods. Very different values, such as $1$ and $1+30\pi\approx95$, then
+give the same state, and no later processing can tell them apart.
+
+\paragraph{Exercise~\ref{ex:freqvec}} Each coordinate is encoded by $L$ Pauli rotations, so $\omega_1$ and $\omega_2$ are integers between $-L$ and $L$. At most $(2L+1)^{2}$ vectors appear, and $(2L+1)^{N}$ for $N$ features. Because $c_{-\omega}=c_\omega^{*}$, these correspond to $(2L+1)^{N}$ real numbers. A circuit with $3N$ rotation angles in each of $L+1$ trainable blocks has only
+$3N(L+1)$ parameters. The coefficients are therefore strongly dependent: the circuit has access to exponentially many frequencies but cannot choose their coefficients freely.
+
+\paragraph{Exercise~\ref{ex:ternary}} The gate $R_X(3^{l}x)$ contributes $-3^{l}$, $0$ or $3^{l}$ to the frequency. The largest frequency is $1+3+\dots+3^{L-1}=\frac{3^{L}-1}2$, and every integer up to it can be written in this way (balanced ternary). Corollary~\ref{cor:pauli} assumes that the \emph{same} gate $R_P(x)$ is applied $L$ times, so there is no contradiction. The price is twofold.
+The angles $3^{l}x$ grow, so an error in $x$ or in the gate is amplified; and there are exponentially many frequencies for a number of parameters that is linear in $L$, so the coefficients cannot be chosen independently.
+
+\paragraph{Exercise~\ref{ex:shiftvar}} At $\theta=\pi/2$ we have $C(\theta\pm s)=\mp\sin s$, so the rule gives $-2\sin s/(2\sin s)=-1=C'(\pi/2)$ for both shifts. An outcome $\pm1$ with mean $\mu$ has variance $1-\mu^{2}$, here $\sigma_\pm^{2}=\cos^{2}s$, and~\eqref{eq:shiftvar} becomes
+\begin{equation}
+  \Var=\frac{\cos^{2}s}{2M\sin^{2}s}.
+\end{equation}
+For $s=\pi/2$ this is zero: both circuits give a certain outcome. For $s=0.1$ it is $49.7/M$.
+
+\paragraph{Exercise~\ref{ex:odd}} Among the sites where both words are non-trivial, let $a$ be the number with equal factors and $b$ the number with different factors. The product is trivial on the first kind and non-trivial on the second, so $\mathrm{wt}(PQ)=\mathrm{wt}(P)+\mathrm{wt}(Q)-2a-b$. Exchanging $P$ and $Q$ gives a sign $-1$ for each site of the second kind, so the words
+anticommute exactly when $b$ is odd. Then $\mathrm{wt}(PQ)$ has the opposite parity of $\mathrm{wt}(P)+\mathrm{wt}(Q)$. If both weights are odd, their sum is even and $\mathrm{wt}(PQ)$ is odd. The commutator is either zero or proportional to $PQ$, so odd words are closed under commutators.
+
+\paragraph{Exercise~\ref{ex:mgvar}} The word $X_1X_2$ belongs to $i\lieg$, so $\mathcal P_{\lieg}(O)=d$ as for $Z_1$, and $\Var[C]=\frac1{2n-1}$ again. The word $Z_1Z_2$ is orthogonal to all words in $i\lieg$, so $\mathcal P_{\lieg}(O)=0$. But~\eqref{eq:lie} must not be used: neither $O$ nor $\rho$ belongs to $i\lieg$ (for example, $\rho$ contains the word $Z_1Z_2$). The variance is in fact not zero.
+For $n=3$ one sees this directly. The word $Z_1Z_2Z_3$ commutes with all gates and leaves $\ket{000}$ unchanged, so $Z_1Z_2=(Z_1Z_2Z_3)Z_3$ has the same expectation value as $Z_3$, whose variance is $\frac15$.
+
+\paragraph{Exercise~\ref{ex:gauss}} From $\cos u=1-\frac{u^{2}}2+O(u^{4})$ and $\ln(1+v)=v+O(v^{2})$ we get $\ln\cos^{2}\frac t2=2\ln\bigl(1-\frac{t^{2}}8+O(t^{4})\bigr)=-\frac{t^{2}}4+O(t^{4})$. Summing over $i$ and using $\sum_it_i^{4}\le\norm t^{4}$ gives the claim, with $\gamma=\frac14$.
+
+\paragraph{Exercise~\ref{ex:zeroshots}} The probability is $(1-2^{-n})^{M}\approx e^{-M/2^{n}}$. For $n=20$ and $M=10^{4}$ it is $0.990$. The estimate of this entry is zero in 99 of 100 experiments.
+
+\paragraph{Exercise~\ref{ex:onequbit}} Directly, $e^{i\theta X}\ket0=\cos\theta\ket0+i\sin\theta\ket1$ and $\langle Z\rangle=\cos^{2}\theta-\sin^{2}\theta=\cos2\theta$. In~\eqref{eq:iqp} we have $g=a=1$, so the average is $\frac12\cos(2\theta)+\frac12\cos(-2\theta)=\cos2\theta$.
+
+\paragraph{Exercise~\ref{ex:twobits}} Write $s_i=(-1)^{z_i}$, two independent random signs. For $Z_1Z_2$, $a=(1,1)$: the gates $X_1$ and $X_2$ have $g\cdot a=1$, and $X_1X_2$ has $g\cdot a=2$ and drops out. So $\langle Z_1Z_2\rangle=\EE\cos(2\alpha s_1+2\beta s_2)=\cos2\alpha\cos2\beta$, because the terms with a sine average to zero. For $Z_1$ the gate $X_2$ drops out, and
+$\langle Z_1\rangle=\EE\cos(2\alpha s_1+2\gamma s_1s_2)=\cos2\alpha\cos2\gamma$, because $s_1$ and $s_1s_2$ are independent signs too. In the same way $\langle Z_2\rangle=\cos2\beta\cos2\gamma$. Two bits are always different if $\langle Z_1Z_2\rangle=-1$, for example with $\alpha=0$ and $\beta=\pi/2$. They are individually random if in addition $\cos2\gamma=0$, that is $\gamma=\pi/4$.
+
+\paragraph{Exercise~\ref{ex:paper}} There is no single solution. Good places to start are the tuning of the classical baselines, the ablation without entanglement, and the behaviour with the number of qubits. A good answer quotes the place in the paper where each question is answered, or states that it is not.
+
+\paragraph{Exercise~\ref{ex:surrogate}} Two points need care. First, the VQC of Listing~\ref{lst:vqc} multiplies each feature by a trainable scale $s_i$, so its frequencies are $\omega_i=s_ik_i$ with integers $\abs{k_i}\le3$. Fix $s_i$ to a common value, or choose it by cross-validation. Second, with four features there are $7^{4}=2401$ frequency vectors, more than the number of training points, so the linear model must be
+regularized; ridge or logistic regression with an $\ell_2$ penalty will do. Use the same splits as the script and report the paired difference with \texttt{corrected\_interval} from \texttt{common.py}.
